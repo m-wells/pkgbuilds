@@ -1,15 +1,17 @@
 # Maintainer: Mark Wells <contact at markwells dot dev>
-# Arch's nvidia-open-dkms plus two patches. dynamic-power-procfs.patch: the
+# Arch's nvidia-open-dkms plus one patch. dynamic-power-procfs.patch: the
 # per-GPU procfs power file also reports the driver's runtime-D3 state,
 # reference count and last idle check (see the patch's header). The driver keeps all three but publishes none,
 # and every other way to ask whether the dGPU is busy wakes it or keeps it
 # awake. carbon's waybar system bar (chezmoi, dot_config/waybar/scripts/
 # executable_sysbar) reads them to query the dGPU only while it is in use.
 #
-# kthread-init-fs-sysfs-config.patch: NVIDIA's unmerged fix (PR 1512) for
-# runtime D3 reading "Not supported" on Linux 7.3, which left carbon's dGPU
-# awake for good. Temporary: drop it when a release carries the fix (it then
-# stops applying and the build fails, as below).
+# Until 620.85.02 a second patch carried NVIDIA's PR 1512, for runtime D3
+# reading "Not supported" on Linux 7.3 (issue 1507), which left carbon's dGPU
+# awake for good. 620.85.02 fixes it NVIDIA's own way (runtime power management
+# no longer opens the PCI sysfs config file at all; issue 1507 was closed with
+# "This fix is available in the 620.85.02 release"), so the patch stopped
+# applying, as intended, and was dropped (2026-12-04).
 #
 # The rest mirrors package_nvidia-open-dkms() in Arch's nvidia-utils recipe,
 # which ships NVIDIA's tarball unpatched. package() pins nvidia-utils to this
@@ -32,15 +34,13 @@ conflicts=('nvidia-open-dkms' 'nvidia-open' 'NVIDIA-MODULE')
 options=('!strip' '!debug')
 _pkg="NVIDIA-kernel-module-source-${pkgver}"
 source=("https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/${_pkg}.tar.xz"
-    'dynamic-power-procfs.patch'
-    'kthread-init-fs-sysfs-config.patch')
-sha512sums=('1c0a449adc61acd6596cca4b0e743f9e4bdc2215ad5a36c007e62a9a5d43d1c3bb818fd62402ecaea15b3a4715a9eae7c89b122a076e77cab0ea7c0711f61cf8' 'f22fe6498320fddd120e59f4c80c0249c871dc2018870e82fbb77db12780991a1771ad0b9267d48af267a536d3035fbd4ebc0ea87627b6cc87f612af4d8cb91d' 'f3280f320d86984ee09005891366d322f8c84e2e110987dd31c26977ee29b6f970b8b08aec6573f9e88bd2a7a6d40979c51f87d5f851e1c8e298fbb04d809187')
+    'dynamic-power-procfs.patch')
+sha512sums=('1c0a449adc61acd6596cca4b0e743f9e4bdc2215ad5a36c007e62a9a5d43d1c3bb818fd62402ecaea15b3a4715a9eae7c89b122a076e77cab0ea7c0711f61cf8' 'f22fe6498320fddd120e59f4c80c0249c871dc2018870e82fbb77db12780991a1771ad0b9267d48af267a536d3035fbd4ebc0ea87627b6cc87f612af4d8cb91d')
 
 prepare() {
     cd "${_pkg}"
 
     patch -Np1 --fuzz=0 -i "${srcdir}/dynamic-power-procfs.patch"
-    patch -Np1 --fuzz=0 -i "${srcdir}/kthread-init-fs-sysfs-config.patch"
 
     # From here on, as Arch's prepare() does for this tarball.
     sed -i "s/^  HOSTNAME.*/  HOSTNAME = echo archlinux/" utils.mk
