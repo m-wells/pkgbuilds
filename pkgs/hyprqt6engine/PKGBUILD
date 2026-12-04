@@ -1,0 +1,42 @@
+# Maintainer: Mark Wells <contact at markwells dot dev>
+# shellcheck shell=bash disable=SC2034,SC2154
+pkgname=hyprqt6engine
+pkgver=0.1.0
+# Past the AUR build carbon ran (0.1.0-4), so pacman replaces it with this one.
+pkgrel=5
+pkgdesc="Qt 6 theme provider for Hyprland"
+arch=('x86_64')
+url="https://github.com/hyprwm/hyprqt6engine"
+license=('BSD-3-Clause')
+depends=(
+    'hyprlang'
+    'hyprutils'
+    'qt6-base'
+    'kconfig'
+    'kcolorscheme'
+    'kiconthemes'
+)
+makedepends=('cmake' 'git' 'ninja')
+# v0.1.0 is upstream's only release, and its CMake cannot find Qt6::GuiPrivate
+# with Arch's Qt. Upstream fixed that in 9063e68 (PR #4), after the tag; the
+# only other commits since the tag add Nix and CI files. So the source is that
+# commit, verified by git's content addressing (SKIP is sound here, as for
+# sanoid), and pkgver stays the release it builds. The watcher moves pkgver and
+# _commit together at the next release, which carries the fix.
+# A soname bump in hyprlang or hyprutils needs a pkgrel bump here to rebuild.
+_commit=9063e6837b4e282a73b052a0c0371916daccf50a
+source=("git+$url.git#commit=$_commit")
+sha512sums=('SKIP')
+
+build() {
+    cmake -B build -S "$pkgname" -G Ninja -W no-dev \
+        -D CMAKE_BUILD_TYPE=None \
+        -D CMAKE_INSTALL_PREFIX=/usr
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    install -Dm644 "$pkgname/LICENSE" -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
+# vim:set ts=2 sw=2 et:
