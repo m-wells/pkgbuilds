@@ -47,3 +47,7 @@ node_modules/
 
 # Wiki (separate git repo)
 docs/
+
+# makepkg's clones of git sources (git+…#commit= pins), kept beside the PKGBUILD
+pkgs/sanoid/sanoid/
+pkgs/hyprqt6engine/hyprqt6engine/
