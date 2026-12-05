@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # Track Arch's nvidia-open-dkms, and copy the source tarball's sha512 from
-# Arch's recipe for it (pkgbase nvidia-utils), as nvidia-proprietary-dkms.sh
-# does for the .run. Only the first checksum (the tarball) is rewritten: the
+# Arch's recipe for it (pkgbase nvidia-utils): a reviewed claim, not a hash of
+# our own download. Only the first checksum (the tarball) is rewritten: the
 # second pins this repo's own patch and stays. A bump whose source the patch
 # no longer applies to fails the build (--fuzz=0), and the published package
 # keeps its nvidia-utils pin until a human refreshes the patch.

@@ -37,7 +37,6 @@ Every package is Class 1 (published claim) or Class 1b (content-addressed)
 | hyprqt6engine               | git repository                      | Class 1b — commit pin: `9063e68`, v0.1.0 plus upstream's own GuiPrivate fix (PR #4); the watcher re-pins from the next release tag          |
 | keeper-commander            | PyPI sdist                          | Class 1 — PyPI's published digest (+ tag-pinned LICENSE, static)                                                                            |
 | keeper-secrets-manager-core | PyPI sdist                          | Class 1 — PyPI's published digest                                                                                                           |
-| nvidia-proprietary-dkms     | NVIDIA `.run` installer             | Class 1 — sha512 claim from Arch's `nvidia-utils` packaging recipe (`.SRCINFO`)                                                             |
 | nvidia-open-dkms-pmstate    | NVIDIA kernel-module source tarball | Class 1 — sha512 claim from Arch's `nvidia-utils` packaging recipe (`.SRCINFO`); its patch, this repo's own procfs one, is pinned beside it |
 | perl-config-inifiles        | CPAN dist tarball                   | Class 1 — MetaCPAN `checksum_sha256` (legacy sha512 pin converts at next bump)                                                              |
 | python-asciitree            | PyPI sdist                          | Class 1 — PyPI's published digest (LICENSE ships in the sdist)                                                                              |
@@ -75,8 +74,7 @@ then hard-fails until a human re-pins deliberately.
 
 - **Pinning** — `scripts/lib/common.sh`: `check_pypi` / `check_cpan`
   (registry digests), `check_github_release_pinned` (commit pins), and the
-  Arch-recipe reads in `scripts/packages/nvidia-proprietary-dkms.sh` and
-  `nvidia-open-dkms-pmstate.sh`. All
+  Arch-recipe read in `scripts/packages/nvidia-open-dkms-pmstate.sh`. All
   pin paths verify their rewrite landed.
 - **Verification** — `scripts/lint.sh` runs `makepkg --verifysource` for
   every package on every build; any mismatch fails the run.
