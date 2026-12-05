@@ -65,7 +65,8 @@ if [ -n "$GITHUB_OUTPUT" ]; then
     chmod 666 "$GITHUB_OUTPUT"
 fi
 
-# Mark workspace as safe for git (needed for prepare.sh to read commit messages)
+# Mark workspace as safe for git: the checkout is owned by builder (above), and
+# release.sh, run as root, tags and pushes each release from it.
 git config --global --add safe.directory "$(pwd)"
 
 # 4. Create local repository for inter-package dependencies

@@ -48,9 +48,8 @@ if [ -n "$REMOVED_JSON" ] && [ "$REMOVED_JSON" != "[]" ]; then
         echo "Warning: Database not found, cannot remove packages."
     fi
 
-    # Also drop the removed packages' files: migration and manual-publish
-    # runs bulk-download every historical *.pkg.tar.zst into repo/, and the
-    # blanket repo-add below would resurrect the entries just removed.
+    # Also drop the removed packages' files: migration and fix_signatures
+    # runs download every package on the release into repo/.
     for name in $REMOVED_LIST; do
         rm -f repo/"${name}"-[0-9]*.pkg.tar.zst repo/"${name}"-[0-9]*.pkg.tar.zst.sig
     done
@@ -78,8 +77,8 @@ if [ -f "${REPO_NAME}.db.tar.gz" ] || ls *.pkg.tar.zst 1> /dev/null 2>&1; then
 
     # What goes in, in order. repo-add replaces an entry with whatever file
     # it takes last, older or not, so order decides the version. First the
-    # files already published that the database lists (a manual publish
-    # downloads every package on the release); files it does not list are
+    # files already published that the database lists (a fix_signatures
+    # run downloads every package on the release); files it does not list are
     # superseded versions and stay out. Then this run's builds, last, so
     # they win: a new build is what its PKGBUILD says now. Adding everything
     # in glob order once put keeper-commander 1:18.1.9-1 over 1:18.1.12-2

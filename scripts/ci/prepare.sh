@@ -19,16 +19,9 @@ fi
 
 mkdir -p repo
 
-# Check for the manual publish flag in the commit message's subject line.
-# Subject only: a body that mentions the flag in passing must not publish
-# (one did, and a manual publish's bulk repo-add rolled keeper-commander back).
-if printf '%s\n' "$COMMIT_MESSAGE" | head -n 1 | grep -qi "\[publish\]"; then
-    echo "Manual publish requested via commit message."
-    MANUAL_PUBLISH=true
-elif git log -1 --pretty=%s 2> /dev/null | grep -qi "\[publish\]"; then
-    echo "Manual publish requested via git log."
-    MANUAL_PUBLISH=true
-fi
+# Publishing without a package change is a workflow_dispatch input
+# (fix_signatures), never a commit message: a commit-message flag fired once
+# from a body that only mentioned it, and rolled keeper-commander back.
 
 # 1. Download Repository Database
 echo "==> Downloading repository database..."
@@ -65,10 +58,13 @@ else
     # Also try to get the files db
     gh release download --repo "$GITHUB_REPOSITORY" --pattern "${REPO_NAME}.files.tar.gz" --dir repo 2> /dev/null || true
 
-    # If manual publish requested, download packages so they can be re-indexed/signed
-    if [ "$MANUAL_PUBLISH" = "true" ]; then
-        echo "Downloading existing packages for manual publish..."
-        gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.pkg.tar.zst' --dir repo 2> /dev/null || true
+    # fix_signatures re-signs every package as well as the database: fetch
+    # the packages without their signatures, and publish.sh signs each one
+    # again. No error suppression: if this download failed, the old
+    # signatures would ship unchanged.
+    if [ "$FIX_SIGNATURES" = "true" ]; then
+        echo "Downloading existing packages to re-sign them..."
+        gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.pkg.tar.zst' --dir repo
     fi
 fi
 
@@ -281,7 +277,7 @@ fi
 } >> "$GITHUB_OUTPUT"
 
 # Determine flags
-if [ ${#PACKAGES_TO_BUILD[@]} -gt 0 ] || [ ${#REMOVED_PACKAGES[@]} -gt 0 ] || [ "$MIGRATED" = "true" ] || [ "$MANUAL_PUBLISH" = "true" ]; then
+if [ ${#PACKAGES_TO_BUILD[@]} -gt 0 ] || [ ${#REMOVED_PACKAGES[@]} -gt 0 ] || [ "$MIGRATED" = "true" ]; then
     echo "has_work=true" >> "$GITHUB_OUTPUT"
     echo "run_publish=true" >> "$GITHUB_OUTPUT"
 else

@@ -39,9 +39,9 @@ fi
 
 # 3. Keep exactly the packages the database lists. Staging inherits every
 # file of the previous release (step 1): without this, each superseded
-# version stayed for good and was re-uploaded at every publish, and a
-# [publish] run (whose bulk repo-add takes every file on the release, oldest
-# last in glob order) could put an older version back over the current entry.
+# version stayed for good and was re-uploaded at every publish, and a run
+# that downloads every package on the release (fix_signatures) had several
+# versions of one package to choose from.
 # Packages removed from the repo go the same way: the database no longer
 # lists them. Older versions stay reachable in the previous releases (step 7).
 DB_FILE="${STAGING_DIR}/${REPO_NAME}.db.tar.gz"
