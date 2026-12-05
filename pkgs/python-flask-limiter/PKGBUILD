@@ -1,0 +1,33 @@
+# Maintainer: Mark Wells <contact at markwells dot dev>
+# shellcheck shell=bash disable=SC2034,SC2154,SC2164
+pkgname=python-flask-limiter
+_name=flask_limiter
+pkgver=4.1.1
+pkgrel=1
+pkgdesc="Rate limiting for Flask applications"
+arch=('any')
+url="https://github.com/alisaifee/flask-limiter"
+license=('MIT')
+depends=('python' 'python-flask' 'python-limits' 'python-ordered-set' 'python-typing_extensions')
+makedepends=('python-build' 'python-installer' 'python-hatchling' 'python-hatch-vcs')
+optdepends=('python-rich: the flask limiter CLI commands')
+# keeper-commander's dependency (its service mode, loaded at startup),
+# AUR-only in Arch, so built here: CI never builds an AUR package (see
+# PROVENANCE.md). From the PyPI sdist, whose digest the watcher pins;
+# upstream publishes it from its own CI (PyPI Trusted Publishing), and the
+# sdist ships the LICENSE.
+source=("https://files.pythonhosted.org/packages/source/f/flask_limiter/flask_limiter-$pkgver.tar.gz")
+sha256sums=('ca11608fc7eec43dcea606964ca07c3bd4ec1ae89043a0f67f717899a4f48106')
+
+build() {
+    cd "$_name-$pkgver"
+    # hatch-vcs reads the version from git, which an sdist does not have.
+    SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+# vim:set ts=2 sw=2 et:

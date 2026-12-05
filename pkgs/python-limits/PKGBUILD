@@ -1,0 +1,31 @@
+# Maintainer: Mark Wells <contact at markwells dot dev>
+# shellcheck shell=bash disable=SC2034,SC2154,SC2164
+pkgname=python-limits
+_name=limits
+pkgver=5.8.0
+pkgrel=1
+pkgdesc="Rate limiting utilities"
+arch=('any')
+url="https://github.com/alisaifee/limits"
+license=('MIT')
+depends=('python' 'python-deprecated' 'python-packaging' 'python-typing_extensions')
+makedepends=('python-build' 'python-installer' 'python-hatchling' 'python-hatch-vcs')
+# python-flask-limiter's dependency, AUR-only in Arch, so built here: CI
+# never builds an AUR package (see PROVENANCE.md). From the PyPI sdist,
+# whose digest the watcher pins; upstream publishes it from its own CI
+# (PyPI Trusted Publishing), and the sdist ships the LICENSE.
+source=("https://files.pythonhosted.org/packages/source/l/limits/limits-$pkgver.tar.gz")
+sha256sums=('c9e0d74aed837e8f6f50d1fcebcf5fd8130957287206bc3799adaee5092655da')
+
+build() {
+    cd "$_name-$pkgver"
+    # hatch-vcs reads the version from git, which an sdist does not have.
+    SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+# vim:set ts=2 sw=2 et:

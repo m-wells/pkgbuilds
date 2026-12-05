@@ -1,0 +1,30 @@
+# Maintainer: Mark Wells <contact at markwells dot dev>
+# shellcheck shell=bash disable=SC2034,SC2154,SC2164
+pkgname=python-fpdf2
+_name=fpdf2
+pkgver=2.9.0
+pkgrel=1
+pkgdesc="Simple PDF generation for Python"
+arch=('any')
+url="https://github.com/py-pdf/fpdf2"
+license=('LGPL-3.0-only')
+depends=('python' 'python-pillow' 'python-fonttools')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+# keeper-commander's dependency (its PDF reports), AUR-only in Arch, so
+# built here: CI never builds an AUR package (see PROVENANCE.md). From the
+# PyPI sdist, whose digest the watcher pins; upstream publishes it from its
+# own CI (PyPI Trusted Publishing), and the sdist ships the LICENSE.
+source=("https://files.pythonhosted.org/packages/source/f/fpdf2/fpdf2-$pkgver.tar.gz")
+sha256sums=('af2e7e06a5a2f9e32e24b146b56f58166142dfff45f55370ab03bfac9c8e3e21')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+# vim:set ts=2 sw=2 et:

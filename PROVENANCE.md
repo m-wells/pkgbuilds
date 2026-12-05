@@ -22,8 +22,8 @@ maintainer's own machines.
    exists.
 3. **No AUR reads in CI.** Every dependency this repo's builds need comes
    from the official repos, this repo itself, or a vendored package —
-   python-pyngrok and python-asciitree are vendored here for exactly that
-   reason.
+   python-pyngrok, python-asciitree, python-flask-limiter, python-limits
+   and python-fpdf2 are vendored here for exactly that reason.
 
 ## Package inventory
 
@@ -39,6 +39,9 @@ Every package is Class 1 (published claim) or Class 1b (content-addressed)
 | nvidia-open-dkms-pmstate    | NVIDIA kernel-module source tarball | Class 1 — sha512 claim from Arch's `nvidia-utils` packaging recipe (`.SRCINFO`); its patch, this repo's own procfs one, is pinned beside it |
 | perl-config-inifiles        | CPAN dist tarball                   | Class 1 — MetaCPAN `checksum_sha256` (legacy sha512 pin converts at next bump)                                                              |
 | python-asciitree            | PyPI sdist                          | Class 1 — PyPI's published digest (LICENSE ships in the sdist)                                                                              |
+| python-flask-limiter        | PyPI sdist                          | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                      |
+| python-fpdf2                | PyPI sdist                          | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                      |
+| python-limits               | PyPI sdist                          | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                      |
 | python-pyngrok              | PyPI sdist                          | Class 1 — PyPI's published digest (+ tag-pinned LICENSE, static)                                                                            |
 | sanoid                      | git repository                      | Class 1b — commit pin resolved from the release tag                                                                                         |
 
