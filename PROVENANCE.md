@@ -84,6 +84,12 @@ then hard-fails until a human re-pins deliberately.
   published packages and the run's local repo. Published packages install
   only with a good signature from the repo key, which CI takes from
   `keys/markwells-dev.asc` in the checkout (`SigLevel = Required`).
+- **Signing** — `scripts/ci/publish.sh` signs every package it publishes,
+  and the database, with the repo key. `scripts/ci/release.sh` refuses to
+  publish if any signature is missing or does not verify, and ships exactly
+  the packages the database lists. Clients (README) and CI (above) install
+  them only with a good signature. The `fix_signatures` workflow input signs
+  the database and every package again, as a key rotation needs.
 - **Hygiene** — `.pre-commit-config.yaml`: `forbid-checksum-skip` rejects
   `SKIP` sums except for the excluded commit-pinned packages (sanoid).
 

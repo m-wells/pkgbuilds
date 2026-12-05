@@ -50,3 +50,13 @@ make srcinfo PKG=sanoid     # regenerate .SRCINFO
 
 Each package directory carries a `.local` marker (build + publish to the
 pacman repo) and optionally a `check.sh` smoke test.
+
+## CI maintenance
+
+Every push to `main` builds and publishes the packages whose version
+changed. Two manual runs cover the rest:
+
+```bash
+gh workflow run build.yml -f force_rebuild=true    # rebuild and republish every package
+gh workflow run build.yml -f fix_signatures=true   # re-sign the database and every package (e.g. after a key rotation)
+```
