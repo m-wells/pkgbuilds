@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   actions: write
+  issues: write # python-keeper-mlkem's watcher opens a review issue instead of bumping
 
 concurrency:
   group: check-updates-${{ github.ref }}
@@ -30,6 +31,8 @@ jobs:
           node-version: '20'
 
       - name: Run update check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./scripts/check-updates.sh
 
       - name: Detect changes

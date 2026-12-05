@@ -1,0 +1,57 @@
+# Maintainer: Mark Wells <contact at markwells dot dev>
+# shellcheck shell=bash disable=SC2034,SC2154,SC2164
+pkgname=python-keeper-mlkem
+_name=keeper_mlkem
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Keeper Security's ML-KEM (FIPS 203) implementation with C extensions"
+arch=('x86_64')
+url="https://pypi.org/project/keeper-mlkem/"
+license=('MIT')
+depends=('python' 'glibc')
+makedepends=('python-build' 'python-installer' 'python-wheel' 'python-setuptools')
+# keeper-commander's ML-KEM-1024 half of its hybrid ("QRC") transport
+# encryption; without it, it warns and falls back to EC alone. Packaged in no
+# Arch repo or the AUR. Built from the PyPI sdist, pinned to PyPI's published
+# digest; the sdist ships the MIT LICENSE. The upstream repo it names
+# (Keeper-Security/commander-qrc) is not public, so PROVENANCE.md records
+# what the pin rests on, and the watcher only flags new releases: bumps are
+# made by hand, after reading the diff.
+source=("https://files.pythonhosted.org/packages/source/k/keeper-mlkem/$_name-$pkgver.tar.gz")
+sha256sums=('52f472df2c7ebcad64770cdfbc1321bb4014009ec32f731a3faa2afd4870d837')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+check() {
+    cd "$_name-$pkgver"
+    # setup.py marks the C extension optional=True: a failed compile still
+    # yields a wheel, which then fails at runtime, because every ML-KEM
+    # operation imports mlkem.fastmath. Fail the build instead, and prove a
+    # key_gen/encaps/decaps round trip at the size keeper-commander uses.
+    local _root="$srcdir/check-root" _site
+    rm -rf "$_root"
+    python -m installer --destdir="$_root" dist/*.whl
+    _site="$_root$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')"
+    # Import from outside the source tree: python -c puts the working
+    # directory first on sys.path, and the source mlkem/ has no compiled .so.
+    cd "$_root"
+    PYTHONPATH="$_site" python -c '
+import mlkem.fastmath
+from mlkem import ML_KEM, MLKEM_1024_PARAMETERS
+kem = ML_KEM(MLKEM_1024_PARAMETERS)
+ek, dk = kem.key_gen()
+secret, ct = kem.encaps(ek)
+assert len(ek) == 1568 and len(ct) == 1568 and len(secret) == 32
+assert kem.decaps(dk, ct) == secret
+'
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+# vim:set ts=2 sw=2 et:

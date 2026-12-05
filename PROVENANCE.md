@@ -22,10 +22,10 @@ maintainer's own machines.
    exists.
 3. **No AUR reads in CI.** Every dependency this repo's builds need comes
    from the official repos, this repo itself, or a vendored package —
-   python-pyngrok, python-asciitree, python-flask-limiter, python-limits
-   and python-fpdf2 are vendored here for exactly that reason. CI installs
-   no AUR helper, so an AUR-only dependency fails the build instead of
-   slipping in.
+   python-pyngrok, python-asciitree, python-flask-limiter, python-limits,
+   python-fpdf2 and python-keeper-mlkem are built here for exactly that
+   reason. CI installs no AUR helper, so an AUR-only dependency fails the
+   build instead of slipping in.
 
 ## Package inventory
 
@@ -43,9 +43,30 @@ Every package is Class 1 (published claim) or Class 1b (content-addressed)
 | python-asciitree            | PyPI sdist                          | Class 1 — PyPI's published digest (LICENSE ships in the sdist)                                                                              |
 | python-flask-limiter        | PyPI sdist                          | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                      |
 | python-fpdf2                | PyPI sdist                          | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                      |
+| python-keeper-mlkem         | PyPI sdist                          | Class 1 — PyPI's published digest (LICENSE ships in the sdist); see the note below                                                          |
 | python-limits               | PyPI sdist                          | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                      |
 | python-pyngrok              | PyPI sdist                          | Class 1 — PyPI's published digest (+ tag-pinned LICENSE, static)                                                                            |
 | sanoid                      | git repository                      | Class 1b — commit pin resolved from the release tag                                                                                         |
+
+**python-keeper-mlkem** has no public source to check a release against.
+The project is Keeper's: Keeper's own QRC documentation
+(<https://docs.keeper.io/keeperpam/commander-cli/commander-installation-setup/quantum-resistant-cryptography-qrc>)
+lists it as Commander's required package and links this PyPI project. But its
+PyPI owner is an individual account (`sec_manager`, whose only project it
+is), not the `keeper_security` organization that owns keepercommander and
+keeper-secrets-manager-core, and the source repo it names
+(Keeper-Security/commander-qrc) is not public. So the 1.0.2 pin was checked
+against Keeper's public Commander repo instead, where the code began: PR
+#1638, by a developer with write access, carried it in
+`keepercommander/qrc/mlkem/` (commit `fcb509c`, 2025-10-14) before moving it
+out (`0c1f854`) to the package, which PyPI received on 2025-11-26. The sdist's
+C extension is byte-identical to that commit's `fastmathmodule.c`, and its
+Python is the same code minus the pure-Python fallback, with one class
+renamed. Its encapsulation also interoperates with OpenSSL's ML-KEM-1024. A
+later release would have no such twin to diff against, so its watcher never
+bumps it: it opens a GitHub issue for the new version
+(`scripts/packages/python-keeper-mlkem.sh`, one issue per version), and a
+human reads the diff and bumps it by hand, with the command the issue gives.
 
 Static LICENSE pins change only when the license text does; verification
 then hard-fails until a human re-pins deliberately.
