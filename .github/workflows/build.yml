@@ -169,5 +169,4 @@ jobs:
       - name: Publish Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REMOVED_JSON: ${{ needs.prepare.outputs.removed }}
         run: ./scripts/ci/release.sh
