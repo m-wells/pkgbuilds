@@ -20,13 +20,13 @@ makedepends=('cmake' 'git' 'ninja')
 # v0.1.0 is upstream's only release, and its CMake cannot find Qt6::GuiPrivate
 # with Arch's Qt. Upstream fixed that in 9063e68 (PR #4), after the tag; the
 # only other commits since the tag add Nix and CI files. So the source is that
-# commit, verified by git's content addressing (SKIP is sound here, as for
-# sanoid), and pkgver stays the release it builds. The watcher moves pkgver and
-# _commit together at the next release, which carries the fix.
+# commit, checksummed by its git archive as for sanoid, and pkgver stays the
+# release it builds. The watcher moves pkgver, _commit and the checksum
+# together at the next release, which carries the fix.
 # A soname bump in hyprlang or hyprutils needs a pkgrel bump here to rebuild.
 _commit=9063e6837b4e282a73b052a0c0371916daccf50a
 source=("git+$url.git#commit=$_commit")
-sha512sums=('SKIP')
+sha512sums=('7af1c49a89ea5c23ba3a18e5a2ef55bbf1a1012b1cfe7336a57c1c12865712ee0900eabc72bb1d9f79dc4bbb9787c3ebe2feac3deb138ec11f7cc6c181d39b88')
 
 build() {
     cmake -B build -S "$pkgname" -G Ninja -W no-dev \

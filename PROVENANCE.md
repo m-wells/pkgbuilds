@@ -30,7 +30,10 @@ maintainer's own machines.
 ## Package inventory
 
 Every package is Class 1 (published claim) or Class 1b (content-addressed)
-— this repo carries no TOFU pins.
+— this repo carries no TOFU pins. A Class 1b source is pinned by full commit
+hash and carries a checksum too: the sha512 of that commit's `git archive`,
+which makepkg (pacman 6.1+) verifies like any other. No package skips a
+checksum.
 
 | Package                     | Upstream artifact                   | Trust anchor                                                                                                                                |
 | --------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -73,9 +76,11 @@ then hard-fails until a human re-pins deliberately.
 ## Machinery map
 
 - **Pinning** — `scripts/lib/common.sh`: `check_pypi` / `check_cpan`
-  (registry digests), `check_github_release_pinned` (commit pins), and the
-  Arch-recipe read in `scripts/packages/nvidia-open-dkms-pmstate.sh`. All
-  pin paths verify their rewrite landed.
+  (registry digests), `check_github_release_pinned` (commit pins, each with
+  its `git archive` checksum from `git_source_checksum`, which computes it as
+  makepkg does), and the Arch-recipe read in
+  `scripts/packages/nvidia-open-dkms-pmstate.sh`. All pin paths verify their
+  rewrite landed.
 - **Verification** — `scripts/lint.sh` runs `makepkg --verifysource` for
   every package on every build; any mismatch fails the run.
 - **Isolation** — `scripts/ci/build.sh` resolves dependencies with
@@ -90,8 +95,10 @@ then hard-fails until a human re-pins deliberately.
   the packages the database lists. Clients (README) and CI (above) install
   them only with a good signature. The `fix_signatures` workflow input signs
   the database and every package again, as a key rotation needs.
-- **Hygiene** — `.pre-commit-config.yaml`: `forbid-checksum-skip` rejects
-  `SKIP` sums except for the excluded commit-pinned packages (sanoid).
+- **Hygiene** — `scripts/lint.sh` fails the build on any `SKIP` checksum or
+  plain `http://` source, read from makepkg's own parse of each PKGBUILD.
+  The `forbid-checksum-skip` and `enforce-https-sources` hooks in
+  `.pre-commit-config.yaml` catch the same before a commit, where installed.
 
 ## Adding a package
 

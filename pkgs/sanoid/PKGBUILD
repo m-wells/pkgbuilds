@@ -26,12 +26,12 @@ backup=('etc/sanoid/sanoid.conf')
 makedepends=('git')
 # Upstream attaches no artifacts or digests to its releases, and GitHub's
 # generated tag tarballs are not guaranteed byte-stable — so the source is
-# pinned by commit and verified by git's content addressing (SKIP is sound
-# here: there is no tarball hash that could be). The watcher keeps _commit
-# in step with pkgver.
+# pinned by commit, and the checksum is that commit's git archive, which
+# makepkg checks. The watcher keeps _commit, and its checksum, in step with
+# pkgver.
 _commit=8d4abf14b2bf8d6b98fc8e163fa9895486e8cdeb
 source=("git+$url.git#commit=$_commit")
-sha512sums=('SKIP')
+sha512sums=('6cc62d7dbf3f61b6ab22e666fcf1a6c9e871596d27cd72d7259954677b2dcaaf07922da119c250569b6b08cbbc3724418fc326b031e8a273a61f448926aef5af')
 
 prepare() {
     cd "$pkgname"
