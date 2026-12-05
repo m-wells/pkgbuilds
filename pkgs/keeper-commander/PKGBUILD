@@ -6,7 +6,7 @@
 # shellcheck shell=bash disable=SC2034,SC2154,SC2164
 pkgname=keeper-commander
 pkgver=18.1.12
-pkgrel=1
+pkgrel=2
 epoch=1
 pkgdesc="CLI, SDK and interactive shell for Keeper® Password Manager."
 arch=('any')
@@ -41,6 +41,8 @@ depends=('python'
     'python-keyring'
     'python-platformdirs'
     'python-tzlocal'
+    'python-packaging'
+    'python-keeper-mlkem'
 )
 optdepends=(
     'python-pysocks: SOCKS proxy support'

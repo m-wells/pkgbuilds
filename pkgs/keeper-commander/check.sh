@@ -20,3 +20,13 @@ else
     echo "Error: keeper --version failed."
     exit 1
 fi
+
+# keeper --version loads most dependencies, but not the lazily imported
+# ones: fpdf (PDF reports) and mlkem (QRC transport encryption, whose absence
+# only logs a warning and falls back to EC). Import those as Commander does.
+if python -c 'import fpdf, mlkem.fastmath'; then
+    echo "Lazily imported dependencies (fpdf, mlkem) load."
+else
+    echo "Error: a lazily imported dependency is missing."
+    exit 1
+fi
