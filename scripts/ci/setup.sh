@@ -32,6 +32,12 @@ if ! id -u builder > /dev/null 2>&1; then
     echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 fi
 
+# 2.5 Packager identity. makepkg stamps PACKAGER into every package's
+# metadata (pacman -Qi "Packager"); unset, it reads "Unknown Packager".
+# Matches the UID of the key that signs the repo.
+mkdir -p /etc/makepkg.conf.d
+echo 'PACKAGER="Mark Wells <contact@markwells.dev>"' > /etc/makepkg.conf.d/packager.conf
+
 # No AUR helper, by design: CI never reads from the AUR (PROVENANCE.md).
 # build.sh resolves dependencies with pacman alone, from the official repos,
 # this repo's published packages and the local repo built earlier in the run.
