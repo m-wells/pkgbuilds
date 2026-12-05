@@ -23,7 +23,7 @@ sudo pacman-key --lsign-key 80C3DD9FF6294102C0A5FB5CED9FEE0BB96D6A5E
 
 # Add to /etc/pacman.conf (before [core] for priority over official packages)
 [markwells-dev]
-SigLevel = Required DatabaseOptional
+SigLevel = Required
 Server = https://github.com/m-wells/pkgbuilds/releases/latest/download
 
 # Sync and install
