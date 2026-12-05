@@ -19,11 +19,13 @@ fi
 
 mkdir -p repo
 
-# Check for manual publish flag in commit message
-if echo "$COMMIT_MESSAGE" | grep -qi "\[publish\]"; then
+# Check for the manual publish flag in the commit message's subject line.
+# Subject only: a body that mentions the flag in passing must not publish
+# (one did, and a manual publish's bulk repo-add rolled keeper-commander back).
+if printf '%s\n' "$COMMIT_MESSAGE" | head -n 1 | grep -qi "\[publish\]"; then
     echo "Manual publish requested via commit message."
     MANUAL_PUBLISH=true
-elif git log -1 --pretty=%B 2> /dev/null | grep -qi "\[publish\]"; then
+elif git log -1 --pretty=%s 2> /dev/null | grep -qi "\[publish\]"; then
     echo "Manual publish requested via git log."
     MANUAL_PUBLISH=true
 fi
