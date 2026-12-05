@@ -20,6 +20,14 @@ fi
 echo "==> Updating keyring..."
 pacman-key --init
 pacman-key --populate archlinux
+
+# The key that signs [markwells-dev], packages and database alike. Trusting it
+# lets pacman check what this repo published before a build installs it as a
+# dependency (SigLevel = Required, below). It comes from this checkout, not a
+# keyserver; lsign-key names the full fingerprint, so a keys/ file holding any
+# other key fails here.
+pacman-key --add "${REPO_ROOT}/keys/markwells-dev.asc"
+pacman-key --lsign-key 80C3DD9FF6294102C0A5FB5CED9FEE0BB96D6A5E
 pacman -Sy --noconfirm archlinux-keyring
 
 pacman -Syu --noconfirm
@@ -92,7 +100,7 @@ if [ -n "$ACTIVE_REPO_NAME" ]; then
     cat >> /etc/pacman.conf << EOF
 
 [${ACTIVE_REPO_NAME}]
-SigLevel = Never
+SigLevel = Required
 Server = https://github.com/${GITHUB_ORG}/${GITHUB_REPO}/releases/latest/download
 EOF
 fi
@@ -105,7 +113,11 @@ ln -sf local-repo.db.tar.gz /var/local-repo/local-repo.db
 ln -sf local-repo.files.tar.gz /var/local-repo/local-repo.files
 chown -R builder:builder /var/local-repo
 
-# Sync package databases
-pacman -Sy || echo "Warning: Failed to synchronize some databases. Proceeding anyway."
+# Sync package databases. Strict: this sync checks [markwells-dev]'s database
+# signature, and a failure there must stop the run, not warn.
+if ! pacman -Sy; then
+    echo "::error::Failed to synchronize package databases (a bad [${ACTIVE_REPO_NAME:-markwells-dev}] signature fails here)."
+    exit 1
+fi
 
 echo "==> Setup complete."

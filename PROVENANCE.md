@@ -81,7 +81,9 @@ then hard-fails until a human re-pins deliberately.
 - **Isolation** — `scripts/ci/build.sh` resolves dependencies with
   `makepkg -s` (pacman only), and `scripts/ci/setup.sh` installs no AUR
   helper: what a build may pull in is the official repos, this repo's
-  published packages and the run's local repo.
+  published packages and the run's local repo. Published packages install
+  only with a good signature from the repo key, which CI takes from
+  `keys/markwells-dev.asc` in the checkout (`SigLevel = Required`).
 - **Hygiene** — `.pre-commit-config.yaml`: `forbid-checksum-skip` rejects
   `SKIP` sums except for the excluded commit-pinned packages (sanoid).
 
