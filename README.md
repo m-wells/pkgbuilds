@@ -16,9 +16,11 @@ the `[twowells]` repository and the AUR packages. The two repos split in
 ## Usage
 
 ```bash
-# Import the maintainer's signing key
-sudo pacman-key --keyserver keys.openpgp.org --recv-keys ED9FEE0BB96D6A5E
-sudo pacman-key --lsign-key ED9FEE0BB96D6A5E
+# Import the maintainer's signing key (the copy CI trusts too), then trust it
+# by full fingerprint. Not from keys.openpgp.org: it serves this key without
+# its user ID, and gpg skips a key that has none.
+curl -fsSL https://raw.githubusercontent.com/m-wells/pkgbuilds/main/keys/markwells-dev.asc | sudo pacman-key --add -
+sudo pacman-key --lsign-key 80C3DD9FF6294102C0A5FB5CED9FEE0BB96D6A5E
 
 # Add to /etc/pacman.conf (before [core] for priority over official packages)
 [markwells-dev]
