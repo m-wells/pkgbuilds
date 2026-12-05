@@ -32,14 +32,9 @@ if ! id -u builder > /dev/null 2>&1; then
     echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 fi
 
-# 2.5 Install AUR helper (yay-bin)
-echo "==> Installing yay-bin..."
-su builder -c "
-    cd /tmp
-    git clone https://aur.archlinux.org/yay-bin.git
-    cd yay-bin
-    makepkg -si --noconfirm
-"
+# No AUR helper, by design: CI never reads from the AUR (PROVENANCE.md).
+# build.sh resolves dependencies with pacman alone, from the official repos,
+# this repo's published packages and the local repo built earlier in the run.
 
 # 3. Fix permissions for the workspace
 # GitHub Actions checkouts are owned by root in containers

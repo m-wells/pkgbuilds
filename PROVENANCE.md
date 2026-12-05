@@ -23,7 +23,9 @@ maintainer's own machines.
 3. **No AUR reads in CI.** Every dependency this repo's builds need comes
    from the official repos, this repo itself, or a vendored package —
    python-pyngrok, python-asciitree, python-flask-limiter, python-limits
-   and python-fpdf2 are vendored here for exactly that reason.
+   and python-fpdf2 are vendored here for exactly that reason. CI installs
+   no AUR helper, so an AUR-only dependency fails the build instead of
+   slipping in.
 
 ## Package inventory
 
@@ -57,6 +59,10 @@ then hard-fails until a human re-pins deliberately.
   pin paths verify their rewrite landed.
 - **Verification** — `scripts/lint.sh` runs `makepkg --verifysource` for
   every package on every build; any mismatch fails the run.
+- **Isolation** — `scripts/ci/build.sh` resolves dependencies with
+  `makepkg -s` (pacman only), and `scripts/ci/setup.sh` installs no AUR
+  helper: what a build may pull in is the official repos, this repo's
+  published packages and the run's local repo.
 - **Hygiene** — `.pre-commit-config.yaml`: `forbid-checksum-skip` rejects
   `SKIP` sums except for the excluded commit-pinned packages (sanoid).
 
