@@ -1,0 +1,32 @@
+# Maintainer: Mark Wells <contact at markwells dot dev>
+# Contributor: Daniel Bershatsky <bepshatsky@yandex.ru>
+# Contributor: Philipp A. <flying-sheep@web.de>
+# shellcheck shell=bash disable=SC2034,SC2154,SC2164
+pkgname=python-asciitree
+_name=asciitree
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Draws ASCII trees"
+arch=('any')
+url="https://github.com/mbr/asciitree"
+license=('MIT')
+depends=('python')
+makedepends=('python-build' 'python-installer' 'python-wheel' 'python-setuptools')
+# Vendored from the AUR (keeper-commander dependency) for the same reason as
+# python-pyngrok: CI never builds an AUR package (see PROVENANCE.md). Built
+# from the PyPI sdist, whose digest the watcher pins; the sdist ships the
+# MIT LICENSE (via pyproject's license-files), so no separate pin is needed.
+source=("https://files.pythonhosted.org/packages/source/a/asciitree/asciitree-$pkgver.tar.gz")
+sha256sums=('0c396808c13cab27b60cbe402b99ef37fa681c6b59d337a008719efa201cdd07')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+# vim:set ts=2 sw=2 et:
