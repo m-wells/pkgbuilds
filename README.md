@@ -17,8 +17,7 @@ the `[twowells]` repository and the AUR packages. The two repos split in
 
 ```bash
 # Import the maintainer's signing key (the copy CI trusts too), then trust it
-# by full fingerprint. Not from keys.openpgp.org: it serves this key without
-# its user ID, and gpg skips a key that has none.
+# by full fingerprint
 curl -fsSL https://raw.githubusercontent.com/m-wells/pkgbuilds/main/keys/markwells-dev.asc | sudo pacman-key --add -
 sudo pacman-key --lsign-key 80C3DD9FF6294102C0A5FB5CED9FEE0BB96D6A5E
 
