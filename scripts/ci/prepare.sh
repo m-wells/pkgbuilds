@@ -104,6 +104,20 @@ done
 LOCAL_PACKAGES=$(echo "$LOCAL_PACKAGES" | xargs)
 echo "Local packages (with .local marker): $LOCAL_PACKAGES"
 
+# Parse every PKGBUILD once. makepkg --printsrcinfo costs about a second per
+# call here (su, makepkg start-up, sourcing the PKGBUILD), and change
+# detection, removal detection and the dependency sort all read it: parsing
+# per use cost ~40 s of every forced run.
+declare -A SRCINFO
+for pkg in $ALL_PACKAGES; do
+    echo "Parsing PKGBUILD for $pkg..."
+    if ! SRCINFO[$pkg]=$(su builder -c "cd $pkg && makepkg --printsrcinfo" 2>&1); then
+        echo "::error::Failed to parse PKGBUILD for $pkg. Error output:"
+        echo "${SRCINFO[$pkg]}"
+        exit 1
+    fi
+done
+
 PACKAGES_TO_BUILD=()
 REMOVED_PACKAGES=()
 
@@ -118,13 +132,7 @@ else
     for pkg in $LOCAL_PACKAGES; do
         echo "Checking $pkg..."
 
-        # Parse PKGBUILD using makepkg (as builder)
-        echo "Parsing PKGBUILD for $pkg..."
-        if ! srcinfo=$(su builder -c "cd $pkg && makepkg --printsrcinfo" 2>&1); then
-            echo "::error::Failed to parse PKGBUILD for $pkg. Error output:"
-            echo "$srcinfo"
-            exit 1
-        fi
+        srcinfo="${SRCINFO[$pkg]}"
 
         p_name=$(echo "$srcinfo" | grep -P '^\t?pkgname =' | cut -d= -f2 | xargs)
         p_ver=$(echo "$srcinfo" | grep -P '^\t?pkgver =' | cut -d= -f2 | xargs)
@@ -157,20 +165,21 @@ else
 fi
 
 # 4. Detect removed packages
+# A DB entry stays only if some PKGBUILD here produces that package name:
+# every "pkgname =" line of its .SRCINFO (one per split package), whatever
+# its directory is called. A -debug package is never one of them, and CI
+# builds with !debug (setup.sh), so any -debug entry left in the DB goes.
+declare -A PRODUCED
+for pkg in $ALL_PACKAGES; do
+    while read -r name; do
+        [ -n "$name" ] && PRODUCED[$name]=1
+    done < <(printf '%s\n' "${SRCINFO[$pkg]}" | sed -n 's/^pkgname = //p')
+done
 while read -r line; do
     [ -z "$line" ] && continue
-    db_name=$(echo "$line" | cut -d' ' -f1)
-    # Check if db_name exists in ALL_PACKAGES (compare using basename since paths are now pkgs/name)
-    found=false
-    for pkg in $ALL_PACKAGES; do
-        pkg_basename=$(basename "$pkg")
-        if [ "$pkg_basename" = "$db_name" ]; then
-            found=true
-            break
-        fi
-    done
-    if [ "$found" = "false" ]; then
-        echo "Package $db_name is in DB but not local (will be removed)."
+    db_name=${line%% *}
+    if [ -z "${PRODUCED[$db_name]:-}" ]; then
+        echo "Package $db_name is in DB but no PKGBUILD here produces it (will be removed)."
         REMOVED_PACKAGES+=("$db_name")
     fi
 done < db_versions.txt
@@ -186,7 +195,7 @@ sort_by_dependencies() {
     declare -A local_pkg_names
     for pkg in "${packages[@]}"; do
         local name
-        name=$(su builder -c "cd $pkg && makepkg --printsrcinfo" 2> /dev/null | grep -P '^\t?pkgname =' | cut -d= -f2 | xargs)
+        name=$(printf '%s\n' "${SRCINFO[$pkg]}" | grep -P '^\t?pkgname =' | cut -d= -f2 | xargs)
         local_pkg_names["$name"]="$pkg"
     done
 
@@ -197,7 +206,7 @@ sort_by_dependencies() {
 
         for pkg in "${remaining[@]}"; do
             local deps
-            deps=$(su builder -c "cd $pkg && makepkg --printsrcinfo" 2> /dev/null | awk '/^\s+depends\s+=\s+/{ print $3 }')
+            deps=$(printf '%s\n' "${SRCINFO[$pkg]}" | awk '/^\s+depends\s+=\s+/{ print $3 }')
 
             local has_unsorted_dep=false
             for dep in $deps; do
