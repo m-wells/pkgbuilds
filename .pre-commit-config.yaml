@@ -27,11 +27,25 @@ repos:
     rev: v3.1.0
     hooks:
       - id: prettier
-        # Exclude shell files as they are handled by shfmt
-        exclude: (^pkgs/.*PKGBUILD$|^scripts/.*\.sh$|.*\.sh$)
+        # Shell files are shfmt's (below). Markdown is snapper-fmt's: prettier
+        # pads every table cell to its column's widest, so one new row changes
+        # every row, and it wraps prose, so one edited word can move the rest
+        # of a paragraph.
+        exclude: (^pkgs/.*PKGBUILD$|^scripts/.*\.sh$|.*\.sh$|\.md$)
 
   - repo: local
     hooks:
+      # One sentence per line, tables unpadded, so that a one-row or
+      # one-sentence edit is a one-line diff. No line width: a wrapped
+      # sentence would re-wrap at every edit (.editorconfig sets none for
+      # Markdown). Its advisory "long" diagnostics are that style, not
+      # defects, so it runs without --strict-long.
+      - id: snapper-markdown
+        name: snapper-fmt (markdown prose)
+        entry: snapper-fmt --in-place
+        language: system
+        types: [markdown]
+
       - id: shfmt
         name: shfmt
         entry: shfmt -w -i 4 -sr

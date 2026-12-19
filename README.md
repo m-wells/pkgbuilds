@@ -1,17 +1,12 @@
 # pkgbuilds (personal)
 
-[![Build packages](https://github.com/m-wells/pkgbuilds/actions/workflows/build.yml/badge.svg)](https://github.com/m-wells/pkgbuilds/actions/workflows/build.yml)
-[![Check for Updates](https://github.com/m-wells/pkgbuilds/actions/workflows/watch.yml/badge.svg)](https://github.com/m-wells/pkgbuilds/actions/workflows/watch.yml)
+[![Build packages](https://github.com/m-wells/pkgbuilds/actions/workflows/build.yml/badge.svg)](https://github.com/m-wells/pkgbuilds/actions/workflows/build.yml) [![Check for Updates](https://github.com/m-wells/pkgbuilds/actions/workflows/watch.yml/badge.svg)](https://github.com/m-wells/pkgbuilds/actions/workflows/watch.yml)
 
-Personal Arch Linux packages with automated builds and version tracking,
-published as the `[markwells-dev]` pacman repository. These packages exist
-to serve my own machines (see the homelab ansible roles that consume them);
-they are not published to the AUR.
+Personal Arch Linux packages with automated builds and version tracking, published as the `[markwells-dev]` pacman repository.
+These packages exist to serve my own machines (see the homelab ansible roles that consume them); they are not published to the AUR.
 
-TwoWells **product** packages (catenary, lattice, themis) live in
-[TwoWells/pkgbuilds](https://github.com/TwoWells/pkgbuilds), which publishes
-the `[twowells]` repository and the AUR packages. The two repos split in
-2026-08; this one inherited the `markwells-dev` name.
+TwoWells **product** packages (catenary, lattice, themis) live in [TwoWells/pkgbuilds](https://github.com/TwoWells/pkgbuilds), which publishes the `[twowells]` repository and the AUR packages.
+The two repos split in 2026-08; this one inherited the `markwells-dev` name.
 
 ## Usage
 
@@ -33,9 +28,7 @@ sudo pacman -S <package-name>
 
 ## Trust policy
 
-See [PROVENANCE.md](PROVENANCE.md) — every checksum is pinned from a
-published claim (or a git commit), a mismatch hard-fails the build, and CI
-never reads from the AUR.
+See [PROVENANCE.md](PROVENANCE.md) — every checksum is pinned from a published claim (or a git commit), a mismatch hard-fails the build, and CI never reads from the AUR.
 
 ## Local workflow
 
@@ -48,13 +41,12 @@ make checksums PKG=sanoid   # updpkgsums (local/dev only — see PROVENANCE.md)
 make srcinfo PKG=sanoid     # regenerate .SRCINFO
 ```
 
-Each package directory carries a `.local` marker (build + publish to the
-pacman repo) and optionally a `check.sh` smoke test.
+Each package directory carries a `.local` marker (build + publish to the pacman repo) and optionally a `check.sh` smoke test.
 
 ## CI maintenance
 
-Every push to `main` builds and publishes the packages whose version
-changed. Two manual runs cover the rest:
+Every push to `main` builds and publishes the packages whose version changed.
+Two manual runs cover the rest:
 
 ```bash
 gh workflow run build.yml -f force_rebuild=true    # rebuild and republish every package
