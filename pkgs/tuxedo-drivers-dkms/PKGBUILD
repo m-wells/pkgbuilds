@@ -1,0 +1,54 @@
+# Maintainer: Mark Wells <contact at markwells dot dev>
+# shellcheck shell=bash disable=SC2034,SC2154,SC2164
+# TUXEDO's DKMS drivers, packaged from the recipe input TUXEDO publishes with
+# each release. Besides its deb, rpm and Arch packages, a release links
+# src-any.tar.zst in the project's generic package registry: a files/ tree
+# (the DKMS source in /usr/src, udev rules, hwdb entries and a modprobe.d
+# blacklist) and the PKGBUILD TUXEDO built its own Arch package from, whose
+# package() copies that tree as it is. package() here does the same, so the
+# files are the ones TUXEDO ships for Arch, byte for byte. GitLab's registry
+# lists a sha256 for every file it holds, and that is the pin.
+#
+# The metadata is that of the package this one replaced on the homeserver,
+# chaotic-aur's build of the AUR recipe (4.25.2-1): its pkgdesc, provides,
+# conflicts and optdepends. TUXEDO's own package has no provides, lists only
+# udev-hid-bpf as optional, and replaces the two old tuxedo-keyboard
+# packages. arch is TUXEDO's: the package is source, and DKMS builds the
+# modules on the host, for each kernel.
+pkgname=tuxedo-drivers-dkms
+pkgver=4.25.2
+pkgrel=1
+pkgdesc="TUXEDO Computers kernel module drivers for keyboard, keyboard backlight & general hardware I/O using the SysFS interface"
+arch=('any')
+url="https://gitlab.com/tuxedocomputers/development/packages/tuxedo-drivers"
+license=('GPL-2.0-or-later')
+depends=('dkms')
+optdepends=(
+    'linux-headers: build modules against Arch kernel'
+    'linux-lts-headers: build modules against LTS kernel'
+    'linux-zen-headers: build modules against ZEN kernel'
+    'linux-hardened-headers: build modules against the HARDENED kernel'
+    'udev-hid-bpf: resolve keyboard issues on the Sirius 16 Gen1/2'
+)
+provides=(
+    'tuxedo-keyboard'
+    'tuxedo-keyboard-ite'
+    'tuxedo-io'
+    'clevo-wmi'
+    'clevo-acpi'
+    'uniwill-wmi'
+    'ite_8291'
+    'ite_8291_lb'
+    'ite_8297'
+    'ite_829x'
+)
+conflicts=('tuxedo-keyboard-dkms' 'tuxedo-keyboard-ite-dkms')
+_registry="https://gitlab.com/api/v4/projects/tuxedocomputers%2Fdevelopment%2Fpackages%2Ftuxedo-drivers/packages/generic/release-assets"
+source=("${pkgname}-${pkgver}-src-any.tar.zst::${_registry}/v${pkgver}/src-any.tar.zst")
+sha256sums=('b6bf29655efab5e3644fcaeb0efc7fe4d3ae6acbedd10244728e235923aa883d')
+
+package() {
+    # TUXEDO's package() is `cp --archive files/* $pkgdir/`. Ownership is not
+    # kept: in the package the tree belongs to root, not to whoever built it.
+    cp -R --no-preserve=ownership "${srcdir}/files/." "${pkgdir}/"
+}

@@ -10,6 +10,7 @@ pkg/
 pkgs/**/*.tar.gz
 pkgs/**/*.tgz
 pkgs/**/*.tar.xz
+pkgs/**/*.tar.zst
 pkgs/**/*.AppImage
 pkgs/**/*.policy
 pkgs/**/*-linux-amd64

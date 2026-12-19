@@ -90,7 +90,7 @@ clean: ## Remove makepkg build artifacts (src/, pkg/, built pkgs, downloaded sou
 	@find pkgs -mindepth 1 -maxdepth 2 -type d \( -name src -o -name pkg \) -exec rm -rf {} +
 	@find pkgs -maxdepth 2 -type f \
 		\( -name '*.pkg.tar.zst' -o -name '*.pkg.tar.zst.sig' \
-		-o -name '*.pkg.tar.xz' -o -name '*.tar.gz' -o -name '*.tgz' \
+		-o -name '*.pkg.tar.xz' -o -name '*.tar.gz' -o -name '*.tar.zst' -o -name '*.tgz' \
 		-o -name '*.run' -o -name 'LICENSE-*' \) -delete
 	@echo "Removed build artifacts and downloaded sources."
 

@@ -35,20 +35,21 @@ hash and carries a checksum too: the sha512 of that commit's `git archive`,
 which makepkg (pacman 6.1+) verifies like any other. No package skips a
 checksum.
 
-| Package                     | Upstream artifact                   | Trust anchor                                                                                                                                |
-| --------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| hyprqt6engine               | git repository                      | Class 1b — commit pin: `9063e68`, v0.1.0 plus upstream's own GuiPrivate fix (PR #4); the watcher re-pins from the next release tag          |
-| keeper-commander            | PyPI sdist                          | Class 1 — PyPI's published digest (+ tag-pinned LICENSE, static)                                                                            |
-| keeper-secrets-manager-core | PyPI sdist                          | Class 1 — PyPI's published digest                                                                                                           |
-| nvidia-open-dkms-pmstate    | NVIDIA kernel-module source tarball | Class 1 — sha512 claim from Arch's `nvidia-utils` packaging recipe (`.SRCINFO`); its patch, this repo's own procfs one, is pinned beside it |
-| perl-config-inifiles        | CPAN dist tarball                   | Class 1 — MetaCPAN `checksum_sha256` (legacy sha512 pin converts at next bump)                                                              |
-| python-asciitree            | PyPI sdist                          | Class 1 — PyPI's published digest (LICENSE ships in the sdist)                                                                              |
-| python-flask-limiter        | PyPI sdist                          | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                      |
-| python-fpdf2                | PyPI sdist                          | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                      |
-| python-keeper-mlkem         | PyPI sdist                          | Class 1 — PyPI's published digest (LICENSE ships in the sdist); see the note below                                                          |
-| python-limits               | PyPI sdist                          | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                      |
-| python-pyngrok              | PyPI sdist                          | Class 1 — PyPI's published digest (+ tag-pinned LICENSE, static)                                                                            |
-| sanoid                      | git repository                      | Class 1b — commit pin resolved from the release tag                                                                                         |
+| Package                     | Upstream artifact                       | Trust anchor                                                                                                                                             |
+| --------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| hyprqt6engine               | git repository                          | Class 1b — commit pin: `9063e68`, v0.1.0 plus upstream's own GuiPrivate fix (PR #4); the watcher re-pins from the next release tag                       |
+| keeper-commander            | PyPI sdist                              | Class 1 — PyPI's published digest (+ tag-pinned LICENSE, static)                                                                                         |
+| keeper-secrets-manager-core | PyPI sdist                              | Class 1 — PyPI's published digest                                                                                                                        |
+| nvidia-open-dkms-pmstate    | NVIDIA kernel-module source tarball     | Class 1 — sha512 claim from Arch's `nvidia-utils` packaging recipe (`.SRCINFO`); its patch, this repo's own procfs one, is pinned beside it              |
+| perl-config-inifiles        | CPAN dist tarball                       | Class 1 — MetaCPAN `checksum_sha256` (legacy sha512 pin converts at next bump)                                                                           |
+| python-asciitree            | PyPI sdist                              | Class 1 — PyPI's published digest (LICENSE ships in the sdist)                                                                                           |
+| python-flask-limiter        | PyPI sdist                              | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                                   |
+| python-fpdf2                | PyPI sdist                              | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                                   |
+| python-keeper-mlkem         | PyPI sdist                              | Class 1 — PyPI's published digest (LICENSE ships in the sdist); see the note below                                                                       |
+| python-limits               | PyPI sdist                              | Class 1 — PyPI's published digest; upstream's own CI publishes it (Trusted Publishing)                                                                   |
+| python-pyngrok              | PyPI sdist                              | Class 1 — PyPI's published digest (+ tag-pinned LICENSE, static)                                                                                         |
+| sanoid                      | git repository                          | Class 1b — commit pin resolved from the release tag                                                                                                      |
+| tuxedo-drivers-dkms         | GitLab release file (`src-any.tar.zst`) | Class 1 — the sha256 GitLab's package registry lists for it; it is the input of TUXEDO's own Arch package, whose files this one reproduces byte for byte |
 
 **python-keeper-mlkem** has no public source to check a release against.
 The project is Keeper's: Keeper's own QRC documentation
