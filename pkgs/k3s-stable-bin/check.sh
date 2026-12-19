@@ -6,7 +6,7 @@ PKG_FILE="$1"
 # checksum is the one the PKGBUILD pins) and runs, and that the unit and its
 # environment file are in place. The package is not installed: nothing here
 # needs it to be, and k3s is not started.
-echo "Testing k3s-bin..."
+echo "Testing k3s-stable-bin..."
 
 fail() {
     echo "Error: $*"

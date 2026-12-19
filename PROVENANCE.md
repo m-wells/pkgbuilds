@@ -26,7 +26,7 @@ No package skips a checksum.
 | Package | Upstream artifact | Trust anchor |
 | --- | --- | --- |
 | hyprqt6engine | git repository | Class 1b — commit pin: `9063e68`, v0.1.0 plus upstream's own GuiPrivate fix (PR #4); the watcher re-pins from the next release tag |
-| k3s-bin | GitHub release binary | Class 1 — the binary's line in the release's `sha256sum-amd64.txt` (GitHub's asset digest agrees); installed unstripped |
+| k3s-stable-bin | GitHub release binary, at k3s's stable channel | Class 1 — the binary's line in the release's `sha256sum-amd64.txt` (GitHub's asset digest agrees); installed unstripped |
 | keeper-commander | PyPI sdist | Class 1 — PyPI's published digest (+ tag-pinned LICENSE, static) |
 | keeper-secrets-manager-core | PyPI sdist | Class 1 — PyPI's published digest |
 | nvidia-open-dkms-pmstate | NVIDIA kernel-module source tarball | Class 1 — sha512 claim from Arch's `nvidia-utils` packaging recipe (`.SRCINFO`); its patch, this repo's own procfs one, is pinned beside it |
