@@ -3,7 +3,7 @@
 [![Build packages](https://github.com/m-wells/pkgbuilds/actions/workflows/build.yml/badge.svg)](https://github.com/m-wells/pkgbuilds/actions/workflows/build.yml) [![Check for Updates](https://github.com/m-wells/pkgbuilds/actions/workflows/watch.yml/badge.svg)](https://github.com/m-wells/pkgbuilds/actions/workflows/watch.yml)
 
 Personal Arch Linux packages with automated builds and version tracking, published as the `[markwells-dev]` pacman repository.
-These packages exist to serve my own machines (see the homelab ansible roles that consume them); they are not published to the AUR.
+These packages exist to serve my own machines; they are not published to the AUR.
 
 TwoWells **product** packages (catenary, lattice, themis) live in [TwoWells/pkgbuilds](https://github.com/TwoWells/pkgbuilds), which publishes the `[twowells]` repository and the AUR packages.
 The two repos split in 2026-08; this one inherited the `markwells-dev` name.

@@ -1,6 +1,6 @@
 # Provenance & Checksum Policy
 
-How this repository decides which upstream bytes it trusts — for every package it builds into the `markwells-dev` pacman repository (the personal channel consumed by the homelab machines).
+How this repository decides which upstream bytes it trusts — for every package it builds into the `markwells-dev` pacman repository (the personal channel consumed by the maintainer's own machines).
 
 This is the personal sibling of [TwoWells/pkgbuilds](https://github.com/TwoWells/pkgbuilds)' PROVENANCE.md — same principles, same machinery, different audience.
 Where that repo distributes TwoWells products to the world, this one serves exactly the maintainer's own machines.

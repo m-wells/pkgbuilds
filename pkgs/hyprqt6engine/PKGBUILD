@@ -2,7 +2,7 @@
 # shellcheck shell=bash disable=SC2034,SC2154
 pkgname=hyprqt6engine
 pkgver=0.1.0
-# Past the AUR build carbon ran (0.1.0-4), so pacman replaces it with this one.
+# Past the AUR build (0.1.0-4), so pacman replaces that with this one.
 pkgrel=5
 pkgdesc="Qt 6 theme provider for Hyprland"
 arch=('x86_64')

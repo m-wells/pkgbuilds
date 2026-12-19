@@ -4,11 +4,11 @@
 # Configuration
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # REPO_NAME is the pacman repository + database name (markwells-dev.db) — the
-# personal channel the homelab machines consume (ansible manages their
-# pacman.conf blocks). The name survived the 2026-08 split deliberately: this
-# repo inherited the personal markwells-dev brand, while the TwoWells product
-# channel (TwoWells/pkgbuilds) minted twowells.db. OLD_REPO_NAME is empty —
-# this repo started fresh, there is no prior database to migrate.
+# personal channel the maintainer's own machines consume. The name survived
+# the 2026-08 split deliberately: this repo inherited the personal
+# markwells-dev brand, while the TwoWells product channel (TwoWells/pkgbuilds)
+# minted twowells.db. OLD_REPO_NAME is empty — this repo started fresh, there
+# is no prior database to migrate.
 REPO_NAME="markwells-dev"
 OLD_REPO_NAME=""
 GITHUB_ORG="m-wells"

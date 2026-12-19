@@ -3,11 +3,10 @@
 # per-GPU procfs power file also reports the driver's runtime-D3 state,
 # reference count and last idle check (see the patch's header). The driver keeps all three but publishes none,
 # and every other way to ask whether the dGPU is busy wakes it or keeps it
-# awake. carbon's waybar system bar (chezmoi, dot_config/waybar/scripts/
-# executable_sysbar) reads them to query the dGPU only while it is in use.
+# awake. With them, a status bar can query the dGPU only while it is in use.
 #
 # Until 620.85.02 a second patch carried NVIDIA's PR 1512, for runtime D3
-# reading "Not supported" on Linux 7.3 (issue 1507), which left carbon's dGPU
+# reading "Not supported" on Linux 7.3 (issue 1507), which left the dGPU
 # awake for good. 620.85.02 fixes it NVIDIA's own way (runtime power management
 # no longer opens the PCI sysfs config file at all; issue 1507 was closed with
 # "This fix is available in the 620.85.02 release"), so the patch stopped
