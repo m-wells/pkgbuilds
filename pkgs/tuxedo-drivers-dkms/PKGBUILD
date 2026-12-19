@@ -9,9 +9,9 @@
 # files are the ones TUXEDO ships for Arch, byte for byte. GitLab's registry
 # lists a sha256 for every file it holds, and that is the pin.
 #
-# The metadata is that of the package this one replaced on the homeserver,
-# chaotic-aur's build of the AUR recipe (4.25.2-1): its pkgdesc, provides,
-# conflicts and optdepends. TUXEDO's own package has no provides, lists only
+# The metadata is that of chaotic-aur's build of the AUR recipe (4.25.2-1),
+# the package this one replaces: its pkgdesc, provides, conflicts and
+# optdepends. TUXEDO's own package has no provides, lists only
 # udev-hid-bpf as optional, and replaces the two old tuxedo-keyboard
 # packages. arch is TUXEDO's: the package is source, and DKMS builds the
 # modules on the host, for each kernel.

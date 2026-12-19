@@ -10,8 +10,8 @@ echo "Testing tuxedo-drivers-dkms..."
 
 pkgver=$(bsdtar -xOf "$PKG_FILE" .PKGINFO | sed -n 's/^pkgver = \(.*\)-[^-]*$/\1/p')
 
-# CI's container has no kernel headers. linux-lts is the homeserver's kernel;
-# linux is Arch's newest, where a break would show first.
+# CI's container has no kernel headers: install those of Arch's LTS kernel
+# and of its newest, where a break would show first.
 if ! compgen -G "/usr/lib/modules/*/build/Makefile" > /dev/null; then
     sudo pacman -S --noconfirm --needed linux-headers linux-lts-headers
 fi
