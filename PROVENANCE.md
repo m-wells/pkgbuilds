@@ -52,7 +52,7 @@ Static LICENSE pins change only when the license text does; verification then ha
 
 ## Machinery map
 
-- **Pinning** — `scripts/lib/common.sh`: `check_pypi` / `check_cpan` / `check_gitlab_release_registry` (registry digests), `check_github_release_pinned` (commit pins, each with its `git archive` checksum from `git_source_checksum`, which computes it as makepkg does), and the Arch-recipe read in `scripts/packages/nvidia-open-dkms-pmstate.sh`.
+- **Pinning** — `scripts/lib/common.sh`: `check_pypi` / `check_cpan` / `check_gitlab_release_registry` (registry digests), `check_github_release_pinned` (commit pins, each with its `git archive` checksum from `git_source_checksum`, which computes it as makepkg does), the Arch-recipe read in `scripts/packages/nvidia-open-dkms-pmstate.sh`, and the stable-channel read in `scripts/packages/k3s-stable-bin.sh` (its release's `sha256sum-amd64.txt`, checked against GitHub's digest).
   All pin paths verify their rewrite landed.
 - **Verification** — `scripts/lint.sh` runs `makepkg --verifysource` for every package on every build; any mismatch fails the run.
 - **Isolation** — `scripts/ci/build.sh` resolves dependencies with `makepkg -s` (pacman only), and `scripts/ci/setup.sh` installs no AUR helper: what a build may pull in is the official repos, this repo's published packages and the run's local repo.
