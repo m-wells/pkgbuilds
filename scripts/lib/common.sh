@@ -359,3 +359,70 @@ check_github_release() {
         echo "Failed to check version for $pkg_name"
     fi
 }
+
+# For GitLab upstreams that attach their release files from the project's
+# generic package registry, whose API lists a sha256 for every file it holds:
+# pin that claim for the first source. $2 is the project's path, $3 the
+# registry package's name, $4 the file's name. The registry package's version
+# is the release tag, as the PKGBUILD's source URL assumes.
+#
+# Only a plain dotted version is a release here. A tag such as v4.25.2_rc
+# would sort below its release in vercmp, and a version lower than the
+# PKGBUILD's is refused too: perform_update moves to any version that
+# differs, older ones included. Nor is a file the registry holds twice
+# pinned, since the download serves only the newest upload.
+check_gitlab_release_registry() {
+    local pkg_name="$1"
+    local project="$2"
+    local package="$3"
+    local file="$4"
+    local strip_v="${5:-true}"
+    echo "Checking $pkg_name via GitLab releases (registry-pinned)..."
+
+    local api="https://gitlab.com/api/v4/projects/${project//\//%2F}"
+    local tag
+    tag=$(curl -sf "${api}/releases?order_by=released_at&sort=desc&per_page=20" |
+        jq -r '[.[] | select(.upcoming_release | not)][0].tag_name // empty')
+    if [ -z "$tag" ]; then
+        echo "Failed to check version for $pkg_name"
+        return 0
+    fi
+
+    local ver="$tag"
+    [ "$strip_v" = "true" ] && ver="${tag#v}"
+    if ! [[ "$ver" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+        echo "::error::${project}'s latest release ${tag} is not a plain version — skipping bump"
+        return 1
+    fi
+    local old
+    old=$(get_local_version "$REPO_ROOT/pkgs/$pkg_name/PKGBUILD")
+    if [ "$ver" != "$old" ] && [ "$(printf '%s\n' "$ver" "$old" | sort -V | tail -n1)" != "$ver" ]; then
+        echo "::error::${project}'s latest release ${tag} is older than ${pkg_name} ${old} — skipping"
+        return 1
+    fi
+    if [ "$ver" = "$old" ]; then
+        perform_update "$pkg_name" "$ver"
+        return
+    fi
+
+    local ids
+    ids=$(curl -sf "${api}/packages?package_type=generic&package_name=${package}&per_page=100" |
+        jq -r --arg name "$package" --arg tag "$tag" \
+            '.[] | select(.name == $name and .version == $tag and .status == "default") | .id')
+    if ! [[ "$ids" =~ ^[0-9]+$ ]]; then
+        echo "::error::${project} has no single registry package ${package} ${tag} — skipping bump"
+        return 1
+    fi
+
+    local sha
+    sha=$(curl -sf "${api}/packages/${ids}/package_files?per_page=100" |
+        jq -r --arg file "$file" '[.[] | select(.file_name == $file)] | if length == 1 then .[0].file_sha256 else empty end')
+    if ! [[ "$sha" =~ ^[0-9a-f]{64}$ ]]; then
+        echo "::error::Registry package ${package} ${tag} of ${project} does not list ${file} exactly once with a sha256 — skipping bump"
+        return 1
+    fi
+
+    UPDATE_PIN_SUMS="$(pin_first_checksum "$REPO_ROOT/pkgs/$pkg_name/PKGBUILD" "$sha")" \
+    UPDATE_PIN_ALGO="sha256" \
+        perform_update "$pkg_name" "$ver"
+}

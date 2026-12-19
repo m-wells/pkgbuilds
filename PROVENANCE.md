@@ -76,8 +76,8 @@ then hard-fails until a human re-pins deliberately.
 
 ## Machinery map
 
-- **Pinning** — `scripts/lib/common.sh`: `check_pypi` / `check_cpan`
-  (registry digests), `check_github_release_pinned` (commit pins, each with
+- **Pinning** — `scripts/lib/common.sh`: `check_pypi` / `check_cpan` /
+  `check_gitlab_release_registry` (registry digests), `check_github_release_pinned` (commit pins, each with
   its `git archive` checksum from `git_source_checksum`, which computes it as
   makepkg does), and the Arch-recipe read in
   `scripts/packages/nvidia-open-dkms-pmstate.sh`. All pin paths verify their
