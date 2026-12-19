@@ -78,7 +78,7 @@ package() {
     depends+=("nvidia-utils=${pkgver}")
 
     install -dm755 "${pkgdir}/usr/src"
-    cp -dr --no-preserve='ownership' "${_pkg}" "${pkgdir}/usr/src/nvidia-${pkgver}"
+    cp -dR --no-preserve='ownership' "${_pkg}" "${pkgdir}/usr/src/nvidia-${pkgver}"
     mv "${pkgdir}/usr/src/nvidia-${pkgver}/kernel-open/dkms.conf" "${pkgdir}/usr/src/nvidia-${pkgver}/dkms.conf"
 
     install -Dm644 "${_pkg}/COPYING" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
