@@ -1,0 +1,40 @@
+# Maintainer: Mark Wells <contact at markwells dot dev>
+# shellcheck shell=bash disable=SC2034,SC2154,SC2164
+# k3s's own amd64 binary from its GitHub release, with the systemd unit and
+# environment file of the package this one replaced on the homeserver:
+# chaotic-aur's build of the AUR recipe (1.37.4+k3s1-1). Its unit, its
+# environment file and its metadata are kept as they were; license is
+# chaotic-aur's "Apache" written as the SPDX identifier. The binary's pin is
+# its line in the release's sha256sum-amd64.txt, the list of checksums
+# upstream publishes for every amd64 asset.
+#
+# !strip installs the binary as upstream built it, so it is the file that
+# list names. chaotic-aur's was the same download after makepkg's default
+# strip --strip-all.
+#
+# k3s.service.env is in backup=: the unit reads it with EnvironmentFile=,
+# without a leading -, so k3s does not start without it. pacman keeps a
+# host's edited copy, and writes a .pacnew beside it only if the default
+# here changes.
+pkgname=k3s-bin
+pkgver=1.37.4+k3s1
+pkgrel=1
+pkgdesc="Lightweight Kubernetes"
+arch=('x86_64')
+url="https://k3s.io"
+license=('Apache-2.0')
+conflicts=('k3s' 'k3s-git')
+backup=('etc/systemd/system/k3s.service.env')
+options=('!strip' '!debug')
+source=("k3s-${pkgver}-linux-amd64::https://github.com/k3s-io/k3s/releases/download/v${pkgver}/k3s"
+    'k3s.service'
+    'k3s.service.env')
+sha256sums=('ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107'
+    '6dae4b76712fc5ad7e515ad8a14fee0b961bfb0cd624d998ac954c233aa90ff5'
+    '667199fa6b811dde3aef3e626e2695a566ad64c9a03d19d0c94a1f104a7612d0')
+
+package() {
+    install -Dm755 "k3s-${pkgver}-linux-amd64" "${pkgdir}/usr/bin/k3s"
+    install -Dm644 k3s.service "${pkgdir}/usr/lib/systemd/system/k3s.service"
+    install -Dm400 k3s.service.env "${pkgdir}/etc/systemd/system/k3s.service.env"
+}

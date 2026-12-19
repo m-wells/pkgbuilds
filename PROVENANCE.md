@@ -38,6 +38,7 @@ checksum.
 | Package                     | Upstream artifact                       | Trust anchor                                                                                                                                             |
 | --------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | hyprqt6engine               | git repository                          | Class 1b — commit pin: `9063e68`, v0.1.0 plus upstream's own GuiPrivate fix (PR #4); the watcher re-pins from the next release tag                       |
+| k3s-bin                     | GitHub release binary                   | Class 1 — the binary's line in the release's `sha256sum-amd64.txt` (GitHub's asset digest agrees); installed unstripped                                  |
 | keeper-commander            | PyPI sdist                              | Class 1 — PyPI's published digest (+ tag-pinned LICENSE, static)                                                                                         |
 | keeper-secrets-manager-core | PyPI sdist                              | Class 1 — PyPI's published digest                                                                                                                        |
 | nvidia-open-dkms-pmstate    | NVIDIA kernel-module source tarball     | Class 1 — sha512 claim from Arch's `nvidia-utils` packaging recipe (`.SRCINFO`); its patch, this repo's own procfs one, is pinned beside it              |
@@ -77,11 +78,11 @@ then hard-fails until a human re-pins deliberately.
 ## Machinery map
 
 - **Pinning** — `scripts/lib/common.sh`: `check_pypi` / `check_cpan` /
-  `check_gitlab_release_registry` (registry digests), `check_github_release_pinned` (commit pins, each with
-  its `git archive` checksum from `git_source_checksum`, which computes it as
-  makepkg does), and the Arch-recipe read in
-  `scripts/packages/nvidia-open-dkms-pmstate.sh`. All pin paths verify their
-  rewrite landed.
+  `check_gitlab_release_registry` (registry digests),
+  `check_github_release_pinned` (commit pins, each with its `git archive`
+  checksum from `git_source_checksum`, which computes it as makepkg does),
+  and the Arch-recipe read in `scripts/packages/nvidia-open-dkms-pmstate.sh`.
+  All pin paths verify their rewrite landed.
 - **Verification** — `scripts/lint.sh` runs `makepkg --verifysource` for
   every package on every build; any mismatch fails the run.
 - **Isolation** — `scripts/ci/build.sh` resolves dependencies with
