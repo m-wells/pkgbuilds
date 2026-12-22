@@ -16,7 +16,7 @@
 # packages. arch is TUXEDO's: the package is source, and DKMS builds the
 # modules on the host, for each kernel.
 pkgname=tuxedo-drivers-dkms
-pkgver=4.26.0
+pkgver=4.26.1
 pkgrel=1
 pkgdesc="TUXEDO Computers kernel module drivers for keyboard, keyboard backlight & general hardware I/O using the SysFS interface"
 arch=('any')
@@ -45,7 +45,7 @@ provides=(
 conflicts=('tuxedo-keyboard-dkms' 'tuxedo-keyboard-ite-dkms')
 _registry="https://gitlab.com/api/v4/projects/tuxedocomputers%2Fdevelopment%2Fpackages%2Ftuxedo-drivers/packages/generic/release-assets"
 source=("${pkgname}-${pkgver}-src-any.tar.zst::${_registry}/v${pkgver}/src-any.tar.zst")
-sha256sums=('b361a4375619acd4fce72019b2b023dd116428ea1f5aa73b09fa01e94bded1a7')
+sha256sums=('2f880394d59a850432bb1250fd904a19c44b16458154df0869141d6577081acd')
 
 package() {
     # TUXEDO's package() is `cp --archive files/* $pkgdir/`. Ownership is not
