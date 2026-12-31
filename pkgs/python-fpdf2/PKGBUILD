@@ -2,7 +2,7 @@
 # shellcheck shell=bash disable=SC2034,SC2154,SC2164
 pkgname=python-fpdf2
 _name=fpdf2
-pkgver=2.9.0
+pkgver=2.9.1
 pkgrel=1
 pkgdesc="Simple PDF generation for Python"
 arch=('any')
@@ -15,7 +15,7 @@ makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel
 # PyPI sdist, whose digest the watcher pins; upstream publishes it from its
 # own CI (PyPI Trusted Publishing), and the sdist ships the LICENSE.
 source=("https://files.pythonhosted.org/packages/source/f/fpdf2/fpdf2-$pkgver.tar.gz")
-sha256sums=('af2e7e06a5a2f9e32e24b146b56f58166142dfff45f55370ab03bfac9c8e3e21')
+sha256sums=('521463ac65c703e08c62b9b0aed784ed9dc0031ccbcacdc761cbbb32174253e7')
 
 build() {
     cd "$_name-$pkgver"
